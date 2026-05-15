@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Interactive Word Search</title>
+
+<style>
+
+body {
+  font-family: Arial;
+  padding: 20px;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+td {
+  width: 45px;
+  height: 45px;
+  border: 1px solid black;
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.selected {
+  background: yellow;
+}
+
+.found {
+  background: lightgreen;
+}
+
+.word {
+  display: inline-block;
+  padding: 8px;
+  margin: 5px;
+  background: #eee;
+}
+
+.found-word {
+  background: lightgreen;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🎮 Word Search Game</h1>
+
+<button onclick="loadPuzzle()">Generate Puzzle</button>
+<button onclick="submitSelection()">Check Selection</button>
+
+<h2>Find These Words</h2>
+
+<div id="words"></div>
+
+<br>
+
+<div id="grid"></div>
+
+<p id="message"></p>
+
+<script>
+
+let selectedCells = [];
+let selectedWord = "";
+let currentWords = [];
+
+
+// -----------------------------
+// LOAD PUZZLE
+// -----------------------------
+function loadPuzzle() {
+
+  fetch("/api/puzzle")
+    .then(res => res.json())
+    .then(data => {
+
+      currentWords = data.words;
+
+      renderWords(data.words);
+      renderGrid(data.grid);
+
+    });
+
+}
+
+
+// -----------------------------
+// RENDER WORD LIST
+// -----------------------------
+function renderWords(words) {
+
+  let html = "";
+
+  words.forEach(word => {
+
+    html += `
+      <span 
+        class="word"
+        id="word-${word}">
+        ${word}
+      </span>
+    `;
+
+  });
+
+  document.getElementById("words").innerHTML = html;
+}
+
+
+// -----------------------------
+// RENDER GRID
+// -----------------------------
+function selectLetter(cell) {
+
+  let letter = cell.dataset.letter;
+
+  // prevent double-clicking same cell
+  if (cell.classList.contains("selected") ||
+      cell.classList.contains("found")) {
+    return;
+  }
+
+  cell.classList.add("selected");
+
+  selectedCells.push(cell);
+
+  selectedWord += letter;
+
+  console.log("Current word:", selectedWord);
+}
+
+
+// -----------------------------
+// SELECT LETTERS
+// -----------------------------
+function selectLetter(cell, letter) {
+
+  if (!cell.classList.contains("selected")) {
+
+    cell.classList.add("selected");
+
+    selectedCells.push(cell);
+
+    selectedWord += letter;
+
+  }
+
+}
+
+
+// -----------------------------
+// CHECK SELECTED WORD
+// -----------------------------
+function submitSelection() {
+
+  fetch("/api/check-word", {
+
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+      word: selectedWord
+    })
+
+  })
+
+  .then(res => res.json())
+
+  .then(data => {
+
+    if (data.correct) {
+
+      document.getElementById("message").innerText =
+        "✅ Found: " + data.word;
+
+      selectedCells.forEach(cell => {
+        cell.classList.remove("selected");
+        cell.classList.add("found");
+      });
+
+      let wordElement =
+        document.getElementById("word-" + data.word);
+
+      if (wordElement) {
+        wordElement.classList.add("found-word");
+      }
+
+    } else {
+
+      document.getElementById("message").innerText =
+        "❌ Not a valid word";
+
+      selectedCells.forEach(cell => {
+        cell.classList.remove("selected");
+      });
+
+    }
+
+    selectedCells = [];
+    selectedWord = "";
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>
