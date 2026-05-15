@@ -75,7 +75,7 @@ let currentWords = [];
 // -----------------------------
 function loadPuzzle() {
 
-  fetch("https://repository-name-word-search-game-1.onrender.com/api/puzzle")
+  fetch("https://repository-name-word-search-game-1.onrender.com")
     .then(res => res.json())
     .then(data => {
 
@@ -115,23 +115,31 @@ function renderWords(words) {
 // -----------------------------
 // RENDER GRID
 // -----------------------------
-function selectLetter(cell) {
+function renderGrid(grid) {
 
-  let letter = cell.dataset.letter;
+  let html = "<table>";
 
-  // prevent double-clicking same cell
-  if (cell.classList.contains("selected") ||
-      cell.classList.contains("found")) {
-    return;
+  for (let i = 0; i < grid.length; i++) {
+
+    html += "<tr>";
+
+    for (let j = 0; j < grid[i].length; j++) {
+
+      html += `
+        <td
+          onclick="selectLetter(this, '${grid[i][j]}')">
+          ${grid[i][j]}
+        </td>
+      `;
+
+    }
+
+    html += "</tr>";
   }
 
-  cell.classList.add("selected");
+  html += "</table>";
 
-  selectedCells.push(cell);
-
-  selectedWord += letter;
-
-  console.log("Current word:", selectedWord);
+  document.getElementById("grid").innerHTML = html;
 }
 
 
