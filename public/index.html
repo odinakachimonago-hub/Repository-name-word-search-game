@@ -75,15 +75,25 @@ let currentWords = [];
 // -----------------------------
 function loadPuzzle() {
 
-  fetch("https://repository-name-word-search-game-1.onrender.com")
-    .then(res => res.json())
+  fetch("https://repository-name-word-search-game-1.onrender.com/api/puzzle")
+    .then(res => {
+      if (!res.ok) {
+        throw new Error("Failed to load puzzle");
+      }
+      return res.json();
+    })
     .then(data => {
+
+      console.log("Puzzle loaded:", data);
 
       currentWords = data.words;
 
       renderWords(data.words);
       renderGrid(data.grid);
 
+    })
+    .catch(err => {
+      console.error("Puzzle load error:", err);
     });
 
 }
